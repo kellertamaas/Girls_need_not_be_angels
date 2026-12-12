@@ -147,7 +147,7 @@ Data label: Table A2: NABC data (2022), school sites; de-identified, row order s
 
 ## `output/estimates/Check_manuscript_numbers_results.dta`
 
-235 rows, 2 variables.
+242 rows, 2 variables.
 
 | Variable | Description | Values |
 |---|---|---|
@@ -421,7 +421,7 @@ Data label: Factorial survey experiment, in-service teachers (one row per assess
 | `lo` | Lower limit of the 95% confidence interval | -0.304792 to -0.0599057 |
 | `hi` | Upper limit of the 95% confidence interval | 0.0389493 to 0.397848 |
 | `p` | Two-sided p-value | 0.246098 to 0.963727 |
-| `mde` | Design minimum detectable effect (80% power, 5% two-sided test), from the cell sizes | 0.0822022 to 0.476968 |
+| `mde` | Design minimum detectable effect (80% power, 5% two-sided test), from the design matrix of each model | 0.0860364 to 0.470292 |
 | `n` | Number of observations (teachers in the category, or assessments in the model) | 1854 to 1854 |
 | `ncl` | Number of teachers (clusters) in the model | 309 to 309 |
 | `p_holm` | Holm-adjusted p-value within the family | 1 to 1 (2 missing) |
@@ -606,11 +606,11 @@ Data label: Factorial survey experiment, in-service teachers (one row per assess
 
 ## `output/estimates/Table_F1.dta`
 
-11 rows, 6 variables.
+12 rows, 6 variables.
 
 | Variable | Description | Values |
 |---|---|---|
-| `ord` | Row order | 1 to 11 |
+| `ord` | Row order | 1 to 12 |
 | `comp` | Comparison | text |
 | `spec` | Specification: Domain, Frequency or Both | text |
 | `groups` | Groups compared | text |
@@ -652,8 +652,8 @@ Estimates and Holm-adjusted p-values written by `Table_H1.do`. 8 rows, 15 variab
 | `n_l` | Number of leavers (teachers who stopped early) | 50 to 50 (7 missing) |
 | `m_c` | Share or mean among completers | -0.0175323 to 64.2264 (7 missing) |
 | `m_l` | Share or mean among leavers | -0.160994 to 72.12 (7 missing) |
-| `diff` | Leavers minus completers | -5.77107 to 7.89358 (7 missing) |
-| `p` | Two-sided p-value | 5.02274e-07 to 0.973845 (5 missing) |
+| `diff` | Leavers minus completers | -0.392201 to 7.89358 (7 missing) |
+| `p` | Two-sided p-value | 0.000178 to 0.973845 (5 missing) |
 
 ## `output/estimates/Table_I1_fmt.dta`
 

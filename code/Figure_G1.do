@@ -4,12 +4,12 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global FIG  "$ROOT/output/figures"
 global EST  "$ROOT/output/estimates"
 global LOGS "$ROOT/logs"
-global NCL  368
+global NCL  309        // teachers in the moderator models (complete cases)
 
 version 19
 clear all
@@ -102,6 +102,20 @@ label var g_g23 "Girl x more girls among the 3 best-behaved"
 
 scalar KMUL = invt($NCL-1, 0.975) + invt($NCL-1, 0.80)
 
+* design MDE of the coefficient named in `1', for the model just fitted: from
+* (X'X)^-1 of its regressors, with independent errors and unit outcome variance
+* (the same principle as in Table F1); the observed standard errors are not used
+capture program drop dmde
+program define dmde
+    tempname XX iX
+    local rhs : colnames e(b)
+    local rhs : subinstr local rhs "_cons" "", word
+    assert e(N_clust) == $NCL
+    quietly matrix accum `XX' = `rhs' if e(sample)
+    matrix `iX' = invsym(`XX')
+    scalar MDE = scalar(KMUL) * sqrt(`iX'["`1'", "`1'"])
+end
+
 *-------------------------------------------------------------------------------
 * 3. Baseline gap and eight separate models per outcome, results collected with postfile
 *    out = 1: essay grade (z_wg); out = 2: essay score (z_ws); ord = 0: baseline gap
@@ -109,42 +123,60 @@ scalar KMUL = invt($NCL-1, 0.975) + invt($NCL-1, 0.80)
 postfile PF byte out byte ord str70 term double(b se lo hi p mde n ncl) using "$EST/Figure_G1_post.dta", replace
 
 regress z_wg girl, cluster(token)
-post PF (1) (0) ("Baseline gender gap (girls − boys)") (_b[girl]) (_se[girl]) (_b[girl]-invttail(e(df_r),0.025)*_se[girl]) (_b[girl]+invttail(e(df_r),0.025)*_se[girl]) (2*ttail(e(df_r),abs(_b[girl]/_se[girl]))) (KMUL*_se[girl]) (e(N)) (e(N_clust))
+dmde girl
+post PF (1) (0) ("Baseline gender gap (girls − boys)") (_b[girl]) (_se[girl]) (_b[girl]-invttail(e(df_r),0.025)*_se[girl]) (_b[girl]+invttail(e(df_r),0.025)*_se[girl]) (2*ttail(e(df_r),abs(_b[girl]/_se[girl]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_fem g_fem, cluster(token)
-post PF (1) (1) ("Girl × female teacher (yes = 1)") (_b[g_fem]) (_se[g_fem]) (_b[g_fem]-invttail(e(df_r),0.025)*_se[g_fem]) (_b[g_fem]+invttail(e(df_r),0.025)*_se[g_fem]) (2*ttail(e(df_r),abs(_b[g_fem]/_se[g_fem]))) (KMUL*_se[g_fem]) (e(N)) (e(N_clust))
+dmde g_fem
+post PF (1) (1) ("Girl × female teacher (yes = 1)") (_b[g_fem]) (_se[g_fem]) (_b[g_fem]-invttail(e(df_r),0.025)*_se[g_fem]) (_b[g_fem]+invttail(e(df_r),0.025)*_se[g_fem]) (2*ttail(e(df_r),abs(_b[g_fem]/_se[g_fem]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_age g_age, cluster(token)
-post PF (1) (2) ("Girl × teacher age (10 years)") (_b[g_age]) (_se[g_age]) (_b[g_age]-invttail(e(df_r),0.025)*_se[g_age]) (_b[g_age]+invttail(e(df_r),0.025)*_se[g_age]) (2*ttail(e(df_r),abs(_b[g_age]/_se[g_age]))) (KMUL*_se[g_age]) (e(N)) (e(N_clust))
+dmde g_age
+post PF (1) (2) ("Girl × teacher age (10 years)") (_b[g_age]) (_se[g_age]) (_b[g_age]-invttail(e(df_r),0.025)*_se[g_age]) (_b[g_age]+invttail(e(df_r),0.025)*_se[g_age]) (2*ttail(e(df_r),abs(_b[g_age]/_se[g_age]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_exp g_exp, cluster(token)
-post PF (1) (3) ("Girl × teaching experience (10 years)") (_b[g_exp]) (_se[g_exp]) (_b[g_exp]-invttail(e(df_r),0.025)*_se[g_exp]) (_b[g_exp]+invttail(e(df_r),0.025)*_se[g_exp]) (2*ttail(e(df_r),abs(_b[g_exp]/_se[g_exp]))) (KMUL*_se[g_exp]) (e(N)) (e(N_clust))
+dmde g_exp
+post PF (1) (3) ("Girl × teaching experience (10 years)") (_b[g_exp]) (_se[g_exp]) (_b[g_exp]-invttail(e(df_r),0.025)*_se[g_exp]) (_b[g_exp]+invttail(e(df_r),0.025)*_se[g_exp]) (2*ttail(e(df_r),abs(_b[g_exp]/_se[g_exp]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_edu g_edu, cluster(token)
-post PF (1) (4) ("Girl × master's degree or higher (yes = 1)") (_b[g_edu]) (_se[g_edu]) (_b[g_edu]-invttail(e(df_r),0.025)*_se[g_edu]) (_b[g_edu]+invttail(e(df_r),0.025)*_se[g_edu]) (2*ttail(e(df_r),abs(_b[g_edu]/_se[g_edu]))) (KMUL*_se[g_edu]) (e(N)) (e(N_clust))
+dmde g_edu
+post PF (1) (4) ("Girl × master's degree or higher (yes = 1)") (_b[g_edu]) (_se[g_edu]) (_b[g_edu]-invttail(e(df_r),0.025)*_se[g_edu]) (_b[g_edu]+invttail(e(df_r),0.025)*_se[g_edu]) (2*ttail(e(df_r),abs(_b[g_edu]/_se[g_edu]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_pb g_pb, cluster(token)
-post PF (1) (5) ("Girl × perceived % of boys misbehaving (10 points)") (_b[g_pb]) (_se[g_pb]) (_b[g_pb]-invttail(e(df_r),0.025)*_se[g_pb]) (_b[g_pb]+invttail(e(df_r),0.025)*_se[g_pb]) (2*ttail(e(df_r),abs(_b[g_pb]/_se[g_pb]))) (KMUL*_se[g_pb]) (e(N)) (e(N_clust))
+dmde g_pb
+post PF (1) (5) ("Girl × perceived % of boys misbehaving (10 points)") (_b[g_pb]) (_se[g_pb]) (_b[g_pb]-invttail(e(df_r),0.025)*_se[g_pb]) (_b[g_pb]+invttail(e(df_r),0.025)*_se[g_pb]) (2*ttail(e(df_r),abs(_b[g_pb]/_se[g_pb]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_pg g_pg, cluster(token)
-post PF (1) (6) ("Girl × perceived % of girls misbehaving (10 points)") (_b[g_pg]) (_se[g_pg]) (_b[g_pg]-invttail(e(df_r),0.025)*_se[g_pg]) (_b[g_pg]+invttail(e(df_r),0.025)*_se[g_pg]) (2*ttail(e(df_r),abs(_b[g_pg]/_se[g_pg]))) (KMUL*_se[g_pg]) (e(N)) (e(N_clust))
+dmde g_pg
+post PF (1) (6) ("Girl × perceived % of girls misbehaving (10 points)") (_b[g_pg]) (_se[g_pg]) (_b[g_pg]-invttail(e(df_r),0.025)*_se[g_pg]) (_b[g_pg]+invttail(e(df_r),0.025)*_se[g_pg]) (2*ttail(e(df_r),abs(_b[g_pg]/_se[g_pg]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_dpg g_dpg, cluster(token)
-post PF (1) (7) ("Girl × perceived % of girls minus boys misbehaving (10 points)") (_b[g_dpg]) (_se[g_dpg]) (_b[g_dpg]-invttail(e(df_r),0.025)*_se[g_dpg]) (_b[g_dpg]+invttail(e(df_r),0.025)*_se[g_dpg]) (2*ttail(e(df_r),abs(_b[g_dpg]/_se[g_dpg]))) (KMUL*_se[g_dpg]) (e(N)) (e(N_clust))
+dmde g_dpg
+post PF (1) (7) ("Girl × perceived % of girls minus boys misbehaving (10 points)") (_b[g_dpg]) (_se[g_dpg]) (_b[g_dpg]-invttail(e(df_r),0.025)*_se[g_dpg]) (_b[g_dpg]+invttail(e(df_r),0.025)*_se[g_dpg]) (2*ttail(e(df_r),abs(_b[g_dpg]/_se[g_dpg]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_wg girl m_g23 g_g23, cluster(token)
-post PF (1) (8) ("Girl × more girls than boys among the 3 best-behaved (yes = 1)") (_b[g_g23]) (_se[g_g23]) (_b[g_g23]-invttail(e(df_r),0.025)*_se[g_g23]) (_b[g_g23]+invttail(e(df_r),0.025)*_se[g_g23]) (2*ttail(e(df_r),abs(_b[g_g23]/_se[g_g23]))) (KMUL*_se[g_g23]) (e(N)) (e(N_clust))
+dmde g_g23
+post PF (1) (8) ("Girl × more girls than boys among the 3 best-behaved (yes = 1)") (_b[g_g23]) (_se[g_g23]) (_b[g_g23]-invttail(e(df_r),0.025)*_se[g_g23]) (_b[g_g23]+invttail(e(df_r),0.025)*_se[g_g23]) (2*ttail(e(df_r),abs(_b[g_g23]/_se[g_g23]))) (scalar(MDE)) (e(N)) (e(N_clust))
 
 regress z_ws girl, cluster(token)
-post PF (2) (0) ("Baseline gender gap (girls − boys)") (_b[girl]) (_se[girl]) (_b[girl]-invttail(e(df_r),0.025)*_se[girl]) (_b[girl]+invttail(e(df_r),0.025)*_se[girl]) (2*ttail(e(df_r),abs(_b[girl]/_se[girl]))) (KMUL*_se[girl]) (e(N)) (e(N_clust))
+dmde girl
+post PF (2) (0) ("Baseline gender gap (girls − boys)") (_b[girl]) (_se[girl]) (_b[girl]-invttail(e(df_r),0.025)*_se[girl]) (_b[girl]+invttail(e(df_r),0.025)*_se[girl]) (2*ttail(e(df_r),abs(_b[girl]/_se[girl]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_fem g_fem, cluster(token)
-post PF (2) (1) ("Girl × female teacher (yes = 1)") (_b[g_fem]) (_se[g_fem]) (_b[g_fem]-invttail(e(df_r),0.025)*_se[g_fem]) (_b[g_fem]+invttail(e(df_r),0.025)*_se[g_fem]) (2*ttail(e(df_r),abs(_b[g_fem]/_se[g_fem]))) (KMUL*_se[g_fem]) (e(N)) (e(N_clust))
+dmde g_fem
+post PF (2) (1) ("Girl × female teacher (yes = 1)") (_b[g_fem]) (_se[g_fem]) (_b[g_fem]-invttail(e(df_r),0.025)*_se[g_fem]) (_b[g_fem]+invttail(e(df_r),0.025)*_se[g_fem]) (2*ttail(e(df_r),abs(_b[g_fem]/_se[g_fem]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_age g_age, cluster(token)
-post PF (2) (2) ("Girl × teacher age (10 years)") (_b[g_age]) (_se[g_age]) (_b[g_age]-invttail(e(df_r),0.025)*_se[g_age]) (_b[g_age]+invttail(e(df_r),0.025)*_se[g_age]) (2*ttail(e(df_r),abs(_b[g_age]/_se[g_age]))) (KMUL*_se[g_age]) (e(N)) (e(N_clust))
+dmde g_age
+post PF (2) (2) ("Girl × teacher age (10 years)") (_b[g_age]) (_se[g_age]) (_b[g_age]-invttail(e(df_r),0.025)*_se[g_age]) (_b[g_age]+invttail(e(df_r),0.025)*_se[g_age]) (2*ttail(e(df_r),abs(_b[g_age]/_se[g_age]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_exp g_exp, cluster(token)
-post PF (2) (3) ("Girl × teaching experience (10 years)") (_b[g_exp]) (_se[g_exp]) (_b[g_exp]-invttail(e(df_r),0.025)*_se[g_exp]) (_b[g_exp]+invttail(e(df_r),0.025)*_se[g_exp]) (2*ttail(e(df_r),abs(_b[g_exp]/_se[g_exp]))) (KMUL*_se[g_exp]) (e(N)) (e(N_clust))
+dmde g_exp
+post PF (2) (3) ("Girl × teaching experience (10 years)") (_b[g_exp]) (_se[g_exp]) (_b[g_exp]-invttail(e(df_r),0.025)*_se[g_exp]) (_b[g_exp]+invttail(e(df_r),0.025)*_se[g_exp]) (2*ttail(e(df_r),abs(_b[g_exp]/_se[g_exp]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_edu g_edu, cluster(token)
-post PF (2) (4) ("Girl × master's degree or higher (yes = 1)") (_b[g_edu]) (_se[g_edu]) (_b[g_edu]-invttail(e(df_r),0.025)*_se[g_edu]) (_b[g_edu]+invttail(e(df_r),0.025)*_se[g_edu]) (2*ttail(e(df_r),abs(_b[g_edu]/_se[g_edu]))) (KMUL*_se[g_edu]) (e(N)) (e(N_clust))
+dmde g_edu
+post PF (2) (4) ("Girl × master's degree or higher (yes = 1)") (_b[g_edu]) (_se[g_edu]) (_b[g_edu]-invttail(e(df_r),0.025)*_se[g_edu]) (_b[g_edu]+invttail(e(df_r),0.025)*_se[g_edu]) (2*ttail(e(df_r),abs(_b[g_edu]/_se[g_edu]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_pb g_pb, cluster(token)
-post PF (2) (5) ("Girl × perceived % of boys misbehaving (10 points)") (_b[g_pb]) (_se[g_pb]) (_b[g_pb]-invttail(e(df_r),0.025)*_se[g_pb]) (_b[g_pb]+invttail(e(df_r),0.025)*_se[g_pb]) (2*ttail(e(df_r),abs(_b[g_pb]/_se[g_pb]))) (KMUL*_se[g_pb]) (e(N)) (e(N_clust))
+dmde g_pb
+post PF (2) (5) ("Girl × perceived % of boys misbehaving (10 points)") (_b[g_pb]) (_se[g_pb]) (_b[g_pb]-invttail(e(df_r),0.025)*_se[g_pb]) (_b[g_pb]+invttail(e(df_r),0.025)*_se[g_pb]) (2*ttail(e(df_r),abs(_b[g_pb]/_se[g_pb]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_pg g_pg, cluster(token)
-post PF (2) (6) ("Girl × perceived % of girls misbehaving (10 points)") (_b[g_pg]) (_se[g_pg]) (_b[g_pg]-invttail(e(df_r),0.025)*_se[g_pg]) (_b[g_pg]+invttail(e(df_r),0.025)*_se[g_pg]) (2*ttail(e(df_r),abs(_b[g_pg]/_se[g_pg]))) (KMUL*_se[g_pg]) (e(N)) (e(N_clust))
+dmde g_pg
+post PF (2) (6) ("Girl × perceived % of girls misbehaving (10 points)") (_b[g_pg]) (_se[g_pg]) (_b[g_pg]-invttail(e(df_r),0.025)*_se[g_pg]) (_b[g_pg]+invttail(e(df_r),0.025)*_se[g_pg]) (2*ttail(e(df_r),abs(_b[g_pg]/_se[g_pg]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_dpg g_dpg, cluster(token)
-post PF (2) (7) ("Girl × perceived % of girls minus boys misbehaving (10 points)") (_b[g_dpg]) (_se[g_dpg]) (_b[g_dpg]-invttail(e(df_r),0.025)*_se[g_dpg]) (_b[g_dpg]+invttail(e(df_r),0.025)*_se[g_dpg]) (2*ttail(e(df_r),abs(_b[g_dpg]/_se[g_dpg]))) (KMUL*_se[g_dpg]) (e(N)) (e(N_clust))
+dmde g_dpg
+post PF (2) (7) ("Girl × perceived % of girls minus boys misbehaving (10 points)") (_b[g_dpg]) (_se[g_dpg]) (_b[g_dpg]-invttail(e(df_r),0.025)*_se[g_dpg]) (_b[g_dpg]+invttail(e(df_r),0.025)*_se[g_dpg]) (2*ttail(e(df_r),abs(_b[g_dpg]/_se[g_dpg]))) (scalar(MDE)) (e(N)) (e(N_clust))
 regress z_ws girl m_g23 g_g23, cluster(token)
-post PF (2) (8) ("Girl × more girls than boys among the 3 best-behaved (yes = 1)") (_b[g_g23]) (_se[g_g23]) (_b[g_g23]-invttail(e(df_r),0.025)*_se[g_g23]) (_b[g_g23]+invttail(e(df_r),0.025)*_se[g_g23]) (2*ttail(e(df_r),abs(_b[g_g23]/_se[g_g23]))) (KMUL*_se[g_g23]) (e(N)) (e(N_clust))
+dmde g_g23
+post PF (2) (8) ("Girl × more girls than boys among the 3 best-behaved (yes = 1)") (_b[g_g23]) (_se[g_g23]) (_b[g_g23]-invttail(e(df_r),0.025)*_se[g_g23]) (_b[g_g23]+invttail(e(df_r),0.025)*_se[g_g23]) (2*ttail(e(df_r),abs(_b[g_g23]/_se[g_g23]))) (scalar(MDE)) (e(N)) (e(N_clust))
 postclose PF
 
 *-------------------------------------------------------------------------------
@@ -189,7 +221,7 @@ twoway ///
     xscale(range(-0.5 0.5)) xlabel(-0.5(0.25)0.5, format(%4.2f) labsize(small) grid glwidth(vthin) glcolor(gs14)) ///
     xline(0, lpattern(dash) lcolor(red)) ///
     xtitle("Essay grade (SD). Top row: gender gap (girls − boys)." "Other rows: change in the gap per unit of the moderator", size(small)) ///
-    legend(order(4 "Coefficient" 3 "95% confidence interval" 1 "Beyond MDE at 80% power") rows(1) size(2.9) symxsize(*0.5) pos(6) span region(lcolor(none))) ///
+    legend(order(4 "Coefficient" 3 "95% confidence interval" 1 "Beyond design MDE at 80% power") rows(1) size(2.9) symxsize(*0.5) pos(6) span region(lcolor(none))) ///
     text(0 -0.02 "{&larr} More boy-favoring", size(vsmall) placement(w)) ///
     text(0 0.02 "More girl-favoring {&rarr}", size(vsmall) placement(e)) ///
     note("** p < 0.01, * p < 0.05, + p < 0.1", size(vsmall)) graphregion(color(white)) xsize(12) ysize(7)
@@ -208,7 +240,7 @@ twoway ///
     xscale(range(-0.5 0.5)) xlabel(-0.5(0.25)0.5, format(%4.2f) labsize(small) grid glwidth(vthin) glcolor(gs14)) ///
     xline(0, lpattern(dash) lcolor(red)) ///
     xtitle("Essay score (SD). Top row: gender gap (girls − boys)." "Other rows: change in the gap per unit of the moderator", size(small)) ///
-    legend(order(4 "Coefficient" 3 "95% confidence interval" 1 "Beyond MDE at 80% power") rows(1) size(2.9) symxsize(*0.5) pos(6) span region(lcolor(none))) ///
+    legend(order(4 "Coefficient" 3 "95% confidence interval" 1 "Beyond design MDE at 80% power") rows(1) size(2.9) symxsize(*0.5) pos(6) span region(lcolor(none))) ///
     text(0 -0.02 "{&larr} More boy-favoring", size(vsmall) placement(w)) ///
     text(0 0.02 "More girl-favoring {&rarr}", size(vsmall) placement(e)) ///
     note("** p < 0.01, * p < 0.05, + p < 0.1", size(vsmall)) graphregion(color(white)) xsize(12) ysize(7)

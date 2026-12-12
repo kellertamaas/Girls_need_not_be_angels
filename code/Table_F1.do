@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global TAB  "$ROOT/output/tables"
 global EST  "$ROOT/output/estimates"
@@ -107,6 +107,28 @@ scalar CMAX = r(max)
 restore
 
 *-------------------------------------------------------------------------------
+* Domain specification: gender gaps of Equation (2). The model is additive
+* across the six behaviors, so these gaps draw on all assessments; the design
+* variance is (X'X)^-1 of the model with unit outcome variance.
+*-------------------------------------------------------------------------------
+preserve
+local BEH talking shouting walking untidiness tardines teasing
+foreach v of local BEH {
+    gen byte gX_`v' = girl * `v'
+}
+quietly regress wg girl `BEH' gX_*
+matrix V = e(V) / e(rmse)^2
+scalar D0 = KMUL * sqrt(V["girl","girl"])            // beta1: no misbehavior
+scalar D1MIN = 9
+scalar D1MAX = 0
+foreach v of local BEH {
+    scalar D1 = KMUL * sqrt(V["girl","girl"] + V["gX_`v'","gX_`v'"] + 2*V["girl","gX_`v'"])
+    scalar D1MIN = min(D1MIN, D1)
+    scalar D1MAX = max(D1MAX, D1)
+}
+restore
+
+*-------------------------------------------------------------------------------
 * Frequency specification: cell sizes of gender x number of misbehaviors
 *-------------------------------------------------------------------------------
 preserve
@@ -149,7 +171,8 @@ assert string(DMAIN, "%4.2f") == "0.14"
 assert string(MDET, "%4.2f") == "0.14"
 assert string(FMMIN, "%4.2f") == "0.23" & string(FMMAX, "%4.2f") == "0.24"
 assert string(FGMIN, "%4.2f") == "0.32" & string(FGMAX, "%4.2f") == "0.34"
-assert string(KMUL * sqrt(2/506) * SV, "%4.2f") == "0.20"
+assert string(D0, "%4.2f") == "0.23"
+assert string(D1MIN, "%4.2f") == "0.33" & string(D1MAX, "%4.2f") == "0.34"
 assert string(KMUL * sqrt(4/506) * SV, "%4.2f") == "0.29"
 assert string(FIMIN, "%4.2f") == "0.46" & string(FIMAX, "%4.2f") == "0.48"
 assert round(CELLM) == 506
@@ -179,7 +202,9 @@ local fimin = string(FIMIN, "%4.2f")
 local fimax = string(FIMAX, "%4.2f")
 local m0   = string(KMUL * sqrt(1/R0 + 1/R1), "%4.2f")
 local cm   = string(CELLM, "%9.0f")
-local dg   = string(KMUL * sqrt(2/CELLM) * SV, "%4.2f")
+local d0   = string(D0, "%4.2f")
+local dg   = string(D1MIN, "%4.2f") + "–" + string(D1MAX, "%4.2f")
+local na   = string(_N, "%9.0fc")
 local di   = string(KMUL * sqrt(4/CELLM) * SV, "%4.2f")
 local k    = string(KMUL, "%4.3f")
 local fcmin = string(FCMIN, "%9.0f")
@@ -198,11 +223,12 @@ post TF (3)  ("Behavior, one domain") ("Domain") ("Committed vs not committed") 
 post TF (4)  ("Behavior, one frequency") ("Frequency") ("One frequency vs no misbehavior") ("range `ftmin'–`ftmax' vs `rt'") ("`fmmin'–`fmmax'")
 post TF (5)  ("Gender gaps") ("") ("") ("") ("")
 post TF (6)  ("No misbehavior, β₁") ("Frequency") ("Girls vs boys") ("`r1' vs `r0'") ("`m0'")
-post TF (7)  ("One frequency, β₁ + β₃") ("Frequency") ("Girls vs boys") ("range `famin'–`famax' at a given frequency") ("`fgmin'–`fgmax'")
-post TF (8)  ("One misbehavior, one domain") ("Domain") ("Girls vs boys") ("about `cm' vs about `cm' (range `gmin'–`gmax')") ("`dg'")
-post TF (9)  ("Interactions, β₃") ("") ("") ("") ("")
-post TF (10) ("Gender × one domain") ("Domain") ("Four groups: girls and boys, with and without the behavior") ("about `cm' each (range `cmin'–`cmax')") ("`di'")
-post TF (11) ("Gender × one frequency") ("Frequency") ("Four of the fourteen gender-by-frequency groups") ("`r1' and `r0' at no misbehavior; range `fcmin'–`fcmax' at a given frequency above zero") ("`fimin'–`fimax'")
+post TF (7)  ("No misbehavior, β₁") ("Domain") ("Girls vs boys") ("all `na' assessments (model-based)") ("`d0'")
+post TF (8)  ("One frequency, β₁ + β₃") ("Frequency") ("Girls vs boys") ("range `famin'–`famax' at a given frequency") ("`fgmin'–`fgmax'")
+post TF (9)  ("One misbehavior, β₁ + β₃") ("Domain") ("Girls vs boys") ("all `na' assessments (model-based)") ("`dg'")
+post TF (10) ("Interactions, β₃") ("") ("") ("") ("")
+post TF (11) ("Gender × one domain") ("Domain") ("Four groups: girls and boys, with and without the behavior") ("about `cm' each (range `cmin'–`cmax')") ("`di'")
+post TF (12) ("Gender × one frequency") ("Frequency") ("Four of the fourteen gender-by-frequency groups") ("`r1' and `r0' at no misbehavior; range `fcmin'–`fcmax' at a given frequency above zero") ("`fimin'–`fimax'")
 postclose TF
 
 use "$EST/Table_F1.dta", clear
@@ -229,12 +255,12 @@ putdocx table tbl(., 3), width(1.9in)
 putdocx table tbl(., 4), width(1.3in) halign(center)
 putdocx table tbl(., 5), width(0.9in) halign(center)
 putdocx table tbl(1, .), border(top, single) border(bottom, single) bold shading("e7e6e6")
-putdocx table tbl(11, .), border(bottom, single)
+putdocx table tbl(13, .), border(bottom, single)
 putdocx table tbl(2, .), bold shading("f2f2f2")
 putdocx table tbl(6, .), bold shading("f2f2f2")
-putdocx table tbl(10, .), bold shading("f2f2f2")
+putdocx table tbl(11, .), bold shading("f2f2f2")
 putdocx paragraph
-putdocx text ("Note: The outcome is standardized. MDE = `k' × √(Σ 1/n) over the groups compared, multiplied by 1.15 (√1.3125) in the domain specification. Group sizes are the realized sample sizes; the cells of the domain specification are the 24 gender by behavior-domain cells (mean size `cm'). Ranges give the smallest and largest value across the six domains or the frequencies; the range at a given frequency covers girls and boys at one to six misbehaviors. Every behavior domain gives the same MDE as talking out of turn to two decimals."), font("Times New Roman", 9)
+putdocx text ("Note: The outcome is standardized. MDE = `k' × √(Σ 1/n) over the groups compared, multiplied by 1.15 (√1.3125) in the domain specification. Group sizes are the realized sample sizes; the cells of the domain specification are the 24 gender by behavior-domain cells (mean size `cm'). Ranges give the smallest and largest value across the six domains or the frequencies; the range at a given frequency covers girls and boys at one to six misbehaviors. Every behavior domain gives the same MDE as talking out of turn to two decimals. The two gender gaps of the domain specification are model-based: MDE = `k' × the standard error implied by the design matrix of Equation (2) with unit outcome variance."), font("Times New Roman", 9)
 putdocx save "$TAB/Table_F1.docx", replace
 log close
 shellout using "$TAB/Table_F1.docx"

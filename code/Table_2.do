@@ -1,10 +1,10 @@
 *===============================================================================
 * Table_2.do
-* Table 2. Gender differences in behavior and essay outcomes, regression coefficients
+* Table 2. Gender differences in behavior and essay outcomes, regression coefficients in standard deviation units
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global TAB  "$ROOT/output/tables"
 global LOGS "$ROOT/logs"
@@ -35,7 +35,7 @@ egen z_wg       = std(wg)
 egen z_wg_score = std(wg_score)
 
 putexcel set "$TAB/Table_2.xlsx", replace sheet("Table 2")
-putexcel A1 = "Table 2. Gender differences in behavior and essay outcomes, regression coefficients (standard errors in parentheses)"
+putexcel A1 = "Table 2. Gender differences in behavior and essay outcomes, regression coefficients in standard deviation units (standard errors in parentheses)"
 putexcel A3 = "" B3 = "(1)" C3 = "(2)" D3 = "(3)" E3 = "(4)"
 putexcel A4 = "" B4 = "Behavior grade" C4 = "Behavior score" D4 = "Essay grade" E4 = "Essay score"
 putexcel A5 = "Girl"

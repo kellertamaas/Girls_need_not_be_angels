@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global EST  "$ROOT/output/estimates"
 global LOGS "$ROOT/logs"
@@ -343,6 +343,20 @@ post PF ("6 MDE domain main (ex ante)")         (M_DOM)
 post PF ("6 MDE frequency main (ex ante)")      (M_FREQ)
 post PF ("6 MDE gap given nb (ex ante)")        (M_GAPK)
 post PF ("6 MDE gap given single domain")       (M_GAPD)
+
+* gender gaps of the domain specification as estimated by Equation (2):
+* model-based, design variance from (X'X)^-1 with unit outcome variance
+preserve
+foreach v in talking shouting walking untidiness tardines teasing {
+    gen byte mX_`v' = girl * `v'
+}
+quietly regress wg girl talking shouting walking untidiness tardines teasing mX_*
+matrix V = e(V) / e(rmse)^2
+post PF ("6 MDE domain gap, no misbehavior (model)") (KMUL*sqrt(V["girl","girl"]))
+foreach v in talking shouting walking untidiness tardines teasing {
+    post PF ("6 MDE domain gap, one misbehavior: `v' (model)") (KMUL*sqrt(V["girl","girl"] + V["mX_`v'","mX_`v'"] + 2*V["girl","mX_`v'"]))
+}
+restore
 post PF ("6 MDE interaction domain (ex ante)")  (M_IXD)
 post PF ("6 MDE interaction frequency (ex ante)") (M_IXF)
 

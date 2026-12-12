@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global TAB  "$ROOT/output/tables"
 global TMP "`c(tmpdir)'"
 global LOGS "$ROOT/logs"
@@ -33,7 +33,7 @@ foreach y of local cols {
     matrix b = e(b)
     local est = b[1,1]
     quietly summarize `y' if e(sample)
-    local sd : display %4.2f r(sd)
+    local sd = r(sd)
     local eff : display %4.2f `est' / `sd'                // effect size = coefficient / SD of the variable
     if `first' {
         outreg2 using "$TMP/Table_A1.xls", label dec(2) alpha(0.01, 0.05, 0.1) symbol(**, *, +) addtext(EffSize, `eff') replace

@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global EST  "$ROOT/output/estimates"
 global FIG  "$ROOT/output/figures"
@@ -81,14 +81,14 @@ foreach v of local BEH {
 }
 unab IX : gX_*
 
+* design MDE of the gender coefficient at the reference. In the domain
+* specification the model is additive across the six behaviors, so this
+* coefficient draws on all assessments, not only on the two cells with no
+* misbehavior: design variance from (X'X)^-1 with unit outcome variance.
+quietly regress z_bg girl `BEH' `IX' i.essay
+matrix V = e(V) / e(rmse)^2
+local mde_ref = KMUL*sqrt(V["girl","girl"])
 quietly regress z_bg girl `BEH' `IX' i.essay, cluster(token)
-
-* cells at the reference: no misbehavior at all
-quietly count if girl==0 & nb==0 & e(sample)
-local r0 = r(N)
-quietly count if girl==1 & nb==0 & e(sample)
-local r1 = r(N)
-local mde_ref = KMUL*sqrt(1/`r0' + 1/`r1')
 
 * the gender coefficient at the reference
 quietly lincom girl
@@ -194,14 +194,14 @@ foreach v of local BEH {
 }
 unab IX : gX_*
 
+* design MDE of the gender coefficient at the reference. In the domain
+* specification the model is additive across the six behaviors, so this
+* coefficient draws on all assessments, not only on the two cells with no
+* misbehavior: design variance from (X'X)^-1 with unit outcome variance.
+quietly regress z_bg_score girl `BEH' `IX' i.essay
+matrix V = e(V) / e(rmse)^2
+local mde_ref = KMUL*sqrt(V["girl","girl"])
 quietly regress z_bg_score girl `BEH' `IX' i.essay, cluster(token)
-
-* cells at the reference: no misbehavior at all
-quietly count if girl==0 & nb==0 & e(sample)
-local r0 = r(N)
-quietly count if girl==1 & nb==0 & e(sample)
-local r1 = r(N)
-local mde_ref = KMUL*sqrt(1/`r0' + 1/`r1')
 
 * the gender coefficient at the reference
 quietly lincom girl

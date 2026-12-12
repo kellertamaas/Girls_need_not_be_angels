@@ -5,7 +5,7 @@
 
 * GLOBAL MACROS
 global ESRD "C:/path/to/raw data of the earlier experiment"
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global LOGS "$ROOT/logs"
 global OSF  "$ESRD/discrimdata_OSF.dta"
 global RAW  "$ESRD/discrimdata_5March2022.dta"

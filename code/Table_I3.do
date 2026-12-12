@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global TAB  "$ROOT/output/tables"
 global EST  "$ROOT/output/estimates"
@@ -71,8 +71,8 @@ quietly tabulate first_essay, generate(fes_)    // fes_1 ... fes_4 = essay 1 ...
 
 * survey context
 gen double s_days = survey_date - td(16apr2025)   // days since the first survey day
-bysort school_id: gen long s_teach = _N if first   // participating teachers in the school (one row per teacher)
-bysort school_id: egen long school_nt = max(s_teach)
+bysort school_id: egen long school_nt = total(first)   // participating teachers in the school (one per teacher)
+gen long s_teach = school_nt if first
 
 * domain specification: girl x each behavior
 gen byte gX_talking    = girl * talking
@@ -221,7 +221,7 @@ postclose PT
 * 3. Table I3: results file, difference completers - leavers, coefficient with the standard error on the row below
 *-------------------------------------------------------------------------------
 use "$EST/Table_I3_coefs.dta", clear
-gen byte omit = (se == 0 | missing(se))
+gen byte omit = (se < 1e-6 | missing(se))   // no variation in the cell: numerically zero standard error
 label variable omit "Coefficient not estimable: term dropped or standard error zero (1 = yes)"
 label variable out  "Outcome: 1 behavior grade, 2 behavior score, 3 essay grade, 4 essay score"
 label variable spec "Specification: 1 domain, 2 frequency"
@@ -337,7 +337,7 @@ putdocx table t1(`=_N',.), border(bottom, single)
 putdocx paragraph
 putdocx text ("`nt'"), italic font("Times New Roman", 9)
 putdocx paragraph
-putdocx text ("Note: Equation (2); the standard error clustered by teacher is in parentheses below each coefficient. The last column is the difference between completers and leavers, with the standard error of the difference below it (z-test for independent samples). ** p < 0.01, * p < 0.05, + p < 0.1. β1 is the gender gap with no misbehavior, β2 the behavior terms and β3 the gender-by-behavior terms. Joint test that all coefficients are equal in completers and leavers: F = `jf', `jp'."), italic font("Times New Roman", 9)
+putdocx text ("Note: Equation (2); the standard error clustered by teacher is in parentheses below each coefficient. The last column is the difference between completers and leavers, with the standard error of the difference below it (z-test for independent samples). ** p < 0.01, * p < 0.05, + p < 0.1. β1 is the gender gap with no misbehavior, β2 the behavior terms and β3 the gender-by-behavior terms. omitted: the coefficient cannot be estimated (no variation in the outcome or an empty cell). Joint test that all coefficients are equal in completers and leavers: F = `jf', `jp'."), italic font("Times New Roman", 9)
 putdocx save "$TAB/Table_I3.docx", replace
 
 log close

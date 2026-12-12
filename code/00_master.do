@@ -7,7 +7,7 @@
 * ROOT is the absolute path of the folder that contains code, data, output and logs.
 * Change it to the location of this folder on your computer (use forward slashes, see README.md),
 * or define ROOT before running this file; a ROOT that is already set is kept.
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 
 version 19
 clear all

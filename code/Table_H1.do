@@ -9,7 +9,7 @@
 *==============================================================================*
 
 * ---- globals ----------------------------------------------------------------
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global OUTF "$ROOT/output/tables"
 global DATA "$ROOT/data/experiment_clean_labeled_3v.dta"
 global LOG  "$ROOT/logs/Table_H1.log"

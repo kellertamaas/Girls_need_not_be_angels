@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data/Appendix_L_experiment_clean_1v.dta"
 global TAB  "$ROOT/output/tables"
 global LOGS "$ROOT/logs"

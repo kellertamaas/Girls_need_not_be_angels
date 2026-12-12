@@ -4,7 +4,7 @@
 *===============================================================================
 
 * GLOBAL MACROS
-if "$ROOT" == "" global ROOT "C:/path/to/SocSci_behavior-penalty"
+if "$ROOT" == "" global ROOT "C:/path/to/Girls_need_not_be_angels"
 global DATA "$ROOT/data"
 global TAB  "$ROOT/output/tables"
 global EST  "$ROOT/output/estimates"
@@ -71,8 +71,8 @@ quietly tabulate first_essay, generate(fes_)    // fes_1 ... fes_4 = essay 1 ...
 
 * survey context
 gen double s_days = survey_date - td(16apr2025)   // days since the first survey day
-bysort school_id: gen long s_teach = _N if first   // participating teachers in the school (one row per teacher)
-bysort school_id: egen long school_nt = max(s_teach)
+bysort school_id: egen long school_nt = total(first)   // participating teachers in the school (one per teacher)
+gen long s_teach = school_nt if first
 
 * domain specification: girl x each behavior
 gen byte gX_talking    = girl * talking

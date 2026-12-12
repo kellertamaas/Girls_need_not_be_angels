@@ -124,6 +124,13 @@ A5 essay=8 girl p,.904042889003548
 6 MDE frequency main (ex ante),.2335667827739556
 6 MDE gap given nb (ex ante),.3303133119187787
 6 MDE gap given single domain,.2022747673624472
+"6 MDE domain gap, no misbehavior (model)",.2297075878799572
+"6 MDE domain gap, one misbehavior: talking (model)",.3339466804400885
+"6 MDE domain gap, one misbehavior: shouting (model)",.3389167094371575
+"6 MDE domain gap, one misbehavior: walking (model)",.3312221426035489
+"6 MDE domain gap, one misbehavior: untidiness (model)",.3307591885014339
+"6 MDE domain gap, one misbehavior: tardines (model)",.3307536249608211
+"6 MDE domain gap, one misbehavior: teasing (model)",.3296879033708779
 6 MDE interaction domain (ex ante),.2860597193298355
 6 MDE interaction frequency (ex ante),.4671335655479112
 "6 MDE gap given nb, realized min",.3151035733054349
