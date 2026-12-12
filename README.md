@@ -6,7 +6,7 @@ In this preregistered experiment, 368 in-service Hungarian primary school teache
 
 ## Online Appendix
 
-File: [`appendix/Online_Appendix.docx`](appendix/Online_Appendix.docx) (version of November 30, 2026)
+File: [`appendix/Online_Appendix.docx`](appendix/Online_Appendix.docx) (version of December 12, 2026), [direct download](https://github.com/kellertamaas/Girls_need_not_be_angels/raw/main/appendix/Online_Appendix.docx)
 
 > [!IMPORTANT]
 > **The appendix documents every screen of the survey (Appendix B) and provides the complete survey instrument needed to reproduce the experiment.** Teachers completed the survey in Hungarian. Everything they saw or answered is shown in the original Hungarian and in English translation:
