@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use these data, code or the Online Appendix, please cite them as below."
+type: dataset
+title: "Replication data, code and Online Appendix for: Girls need not be angels: the behavior penalty and the gender gaps in teachers' academic assessments, a factorial survey experiment"
+authors:
+  - family-names: Keller
+    given-names: Tamás
+version: "1.0"
+date-released: "2026-12-20"
+license: CC-BY-4.0
+repository-code: "https://github.com/kellertamaas/Girls_need_not_be_angels"
+url: "https://github.com/kellertamaas/Girls_need_not_be_angels"
+keywords:
+  - factorial survey experiment
+  - teachers' assessments
+  - gender
+  - student behavior
+  - double standards

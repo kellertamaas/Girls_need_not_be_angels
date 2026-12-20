@@ -344,3 +344,7 @@ Significance notation in the appendix tables and figures: `** p<0.01, * p<0.05, 
 - **Raw administrative school data.** `Table_A1.do` and `Table_A2.do` are included, but their data (`Table_A1.dta`, `Table_A2.dta`) are available on request for privacy reasons; `00_master.do` skips the two tables when the files are not in `data/`. The KIFIR 2024 school register and the NABC 2022 school-level file are not distributed either.
 - **`Data_L1.do`** builds the Appendix L analysis file from the raw data of the earlier experiment, which are not distributed. The resulting file, `data/Appendix_L_experiment_clean_1v.dta`, is included, so `Table_L1.do` runs without it.
 - **Appendices B to E** show the experimental flow, the behavior items, the essays and the teacher questionnaire. They contain no estimates.
+
+## License and citation
+
+The Stata code in `code/` is released under the MIT License (`LICENSE`). The data, the Online Appendix, the documentation and the outputs are released under CC BY 4.0 (`LICENSE-data.txt`). Please cite the repository as described in `CITATION.cff` (GitHub shows a "Cite this repository" button) and, once published, the article.
