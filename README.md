@@ -4,6 +4,10 @@ Replication materials for the factorial survey experiment reported in *Girls nee
 
 In this preregistered experiment, 368 in-service Hungarian primary school teachers from 289 schools assessed up to six fictitious fourth-grade students. Four features of the students were randomized: the first name (which signals gender), the ability level, the behavior description, and the essay. The repository has four parts: the **Online Appendix**, which documents the complete survey instrument; the de-identified **data**; the Stata **code**; and the **output** (tables, figures, logs). The code reproduces the tables and figures of the main text and of the Online Appendix, and the repository also contains the preregistration plan.
 
+## Archive and DOI
+
+The repository is archived at Zenodo. Concept DOI (always the latest version): [10.5281/zenodo.25483007](https://doi.org/10.5281/zenodo.25483007). Version v1.0.1: [10.5281/zenodo.25483009](https://doi.org/10.5281/zenodo.25483009).
+
 ## Online Appendix
 
 File: [`appendix/Online_Appendix.docx`](appendix/Online_Appendix.docx) (version of December 12, 2026), [direct download](https://github.com/kellertamaas/Girls_need_not_be_angels/raw/main/appendix/Online_Appendix.docx)
