@@ -347,4 +347,4 @@ Significance notation in the appendix tables and figures: `** p<0.01, * p<0.05, 
 
 ## License and citation
 
-The Stata code in `code/` is released under the MIT License (`LICENSE`). The data, the Online Appendix, the documentation and the outputs are released under CC BY 4.0 (`LICENSE-data.txt`). Please cite the repository as described in `CITATION.cff` (GitHub shows a "Cite this repository" button) and, once published, the article.
+The Stata code in `code/` is released under the MIT License (`LICENSE`). The data, the Online Appendix, the documentation and the outputs are released under CC BY 4.0 (`LICENSE-data.txt`). Please cite the repository as described in `CITATION.cff` (GitHub shows a "Cite this repository" button) and the corresponding article published in *Sociological Science*.

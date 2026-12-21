@@ -4,7 +4,8 @@ This license applies to the data (data/), the Online Appendix (appendix/), the
 documentation (README.md, CODEBOOK.md, documents/) and the tables and figures
 (output/). The code in code/ is under the MIT License (see LICENSE).
 
-Copyright (c) 2026 Tamas Keller. Please cite as described in CITATION.cff.
+Copyright (c) 2026 Tamas Keller. Please cite as described in CITATION.cff, together with the corresponding
+article published in Sociological Science.
 
 Attribution 4.0 International
 

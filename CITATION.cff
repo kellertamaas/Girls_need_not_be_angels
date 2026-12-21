@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use these data, code or the Online Appendix, please cite them as below."
+message: "If you use these data, code or the Online Appendix, please cite them as below and the corresponding article published in Sociological Science."
 type: dataset
 title: "Replication data, code and Online Appendix for: Girls need not be angels: the behavior penalty and the gender gaps in teachers' academic assessments, a factorial survey experiment"
 authors:
@@ -16,3 +16,10 @@ keywords:
   - gender
   - student behavior
   - double standards
+references:
+  - type: article
+    authors:
+      - family-names: Keller
+        given-names: Tamás
+    title: "Girls need not be angels: the behavior penalty and the gender gaps in teachers' academic assessments, a factorial survey experiment"
+    journal: "Sociological Science"
